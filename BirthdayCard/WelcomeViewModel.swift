@@ -11,14 +11,26 @@ import UIKit
 
 @Observable 
 class WelcomeViewModel {
-  var name: String = "" 
-  var birthdayDate: Date = .now
-  var image: UIImage? = nil
+  // Application state lives in the service, the view model only forwards it
+  private let service: BirthdayCardService
+  
+  var name: String {
+    get { service.name }
+    set { service.name = newValue }
+  }
+  
+  var birthdayDate: Date {
+    get { service.birthday }
+    set { service.birthday = newValue }
+  }
+  
+  var image: UIImage? {
+    get { service.birthdayImage }
+    set { service.birthdayImage = newValue }
+  }
 
-  init(name: String = "", birthdayDate: Date = .now, image: UIImage? = nil) {
-    self.name = name
-    self.birthdayDate = birthdayDate
-    self.image = image
+  init(service: BirthdayCardService) {
+    self.service = service
   }
   
   func canOpenCard() -> Bool {

@@ -47,5 +47,5 @@ struct WelcomeView: View {
 }
 
 #Preview {
-  WelcomeView(viewModel: WelcomeViewModel())
+  WelcomeView(viewModel: WelcomeViewModel(service: BirthdayCardService()))
 }

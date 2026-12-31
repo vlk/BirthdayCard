@@ -6,7 +6,7 @@ import SwiftUI
     WindowGroup {
       NavigationStack {
         WelcomeView(
-          viewModel: WelcomeViewModel()
+          viewModel: WelcomeViewModel(service: cardService)
         )
       }
     }
