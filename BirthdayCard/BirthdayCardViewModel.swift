@@ -13,6 +13,11 @@ import UIKit
   
   private let service: BirthdayCardService
   
+  // Index is the number on the image
+  private static let numberImages: [ImageResource] = [
+    ._0, ._1, ._2, ._3, ._4, ._5, ._6, ._7, ._8, ._9, ._10, ._11, ._12
+  ]
+  
   init(service: BirthdayCardService, theme: BirthdayViewTheme) {
     self.service = service
     self.theme = theme
@@ -27,11 +32,12 @@ import UIKit
     "Today \(service.name) is".uppercased()
   }
   
-  var ageImageKey: String {
-    switch age {
-    case .months(let count): "\(count)"
-    case .years(let count): "\(min(count, 12))" // We have images up to 12
+  var ageImage: ImageResource {
+    let count = switch age {
+    case .months(let count), .years(let count): count
     }
+    // We have images up to 12
+    return Self.numberImages[min(count, Self.numberImages.count - 1)]
   }
   
   var ageText: String {

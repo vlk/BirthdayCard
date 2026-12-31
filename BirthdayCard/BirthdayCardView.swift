@@ -77,7 +77,7 @@ struct BirthdayCardView: View {
 
       HStack(spacing: 22) {
         Image(.leftSwirls)
-        Image(viewModel.ageImageKey)
+        Image(viewModel.ageImage)
         Image(.rightSwirls)
       }
 
