@@ -36,4 +36,8 @@ class WelcomeViewModel {
   func canOpenCard() -> Bool {
     return !name.trimmingCharacters(in: .whitespaces).isEmpty
   }
+  
+  func makeBirthdayCardViewModel(theme: BirthdayViewTheme) -> BirthdayCardViewModel {
+    BirthdayCardViewModel(service: service, theme: theme)
+  }
 }

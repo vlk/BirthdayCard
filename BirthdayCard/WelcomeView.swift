@@ -1,9 +1,10 @@
 import SwiftUI
-import Playgrounds
 
 struct WelcomeView: View {
   @State var viewModel: WelcomeViewModel 
   @State private var showsPhotoPicker = false 
+  // Card is shown while the theme is set
+  @State private var cardTheme: BirthdayViewTheme?
   
   var body: some View {
     VStack(spacing: 32) {
@@ -29,7 +30,8 @@ struct WelcomeView: View {
       .padding(.horizontal, 50)
       
       Button("Show birthday screen") {
-        
+        // Picked here, because destination closure is not called on every push
+        cardTheme = .randomTheme()
       }
       .disabled(!viewModel.canOpenCard())
       
@@ -40,9 +42,14 @@ struct WelcomeView: View {
       LinearGradient(colors: [Color.green.opacity(0.3), Color.blue.opacity(0.3)], startPoint: .topTrailing, endPoint: .bottomTrailing)
         .ignoresSafeArea()
     }
+    .navigationDestination(item: $cardTheme) { theme in
+      BirthdayCardView(viewModel: viewModel.makeBirthdayCardViewModel(theme: theme))
+    }
   }
 }
 
 #Preview {
-  WelcomeView(viewModel: WelcomeViewModel(service: BirthdayCardService()))
+  NavigationStack {
+    WelcomeView(viewModel: WelcomeViewModel(service: BirthdayCardService()))
+  }
 }
