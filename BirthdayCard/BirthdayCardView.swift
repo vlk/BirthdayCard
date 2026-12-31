@@ -10,13 +10,28 @@ import SwiftUI
 struct BirthdayCardView: View {
   @State var viewModel: BirthdayCardViewModel
   @State private var showsPhotoPicker = false
+  @State private var cardSize = CGSize.zero
+  @State private var safeAreaInsets = EdgeInsets()
+  
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.displayScale) var displayScale
   
   var body: some View {
+    cardView(showsControls: true)
+      .onGeometryChange(for: CGSize.self) { $0.size } action: { cardSize = $0 }
+      .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { safeAreaInsets = $0 }
+      .overlay(alignment: .topLeading) { backButton }
+      .photoSourcePicker(isPresented: $showsPhotoPicker, image: $viewModel.image)
+      // Hide standard navigation bar for proper layout
+      .toolbar(.hidden, for: .navigationBar)
+  }
+  
+  // Used both on the screen and for the shared image, which has no controls
+  private func cardView(showsControls: Bool) -> some View {
     VStack(spacing: 0) {
       topView
       photoPlaceholder
-      bottomView
+      bottomView(showsControls: showsControls)
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     // Each next background is placed below the previous one
@@ -25,16 +40,13 @@ struct BirthdayCardView: View {
       GeometryReader { geo in
         if let bounds {
           let rect = geo[bounds]
-          photoPicker
+          photoPicker(showsControls: showsControls)
             .frame(width: rect.width, height: rect.height)
             .position(x: rect.midX, y: rect.midY)
         }
       }
     }
     .background(viewModel.theme.backgroundColor)
-    .overlay(alignment: .topLeading) { backButton }
-    // Hide standard navigation bar for proper layout
-    .toolbar(.hidden, for: .navigationBar)
   }
   
   private var backButton: some View {
@@ -89,11 +101,12 @@ struct BirthdayCardView: View {
       .allowsHitTesting(false)
   }
   
-  private var photoPicker: some View {
-    ImagePickerView(theme: viewModel.theme, image: viewModel.image) {
-      showsPhotoPicker = true
-    }
-    .photoSourcePicker(isPresented: $showsPhotoPicker, image: $viewModel.image)
+  private func photoPicker(showsControls: Bool) -> some View {
+    ImagePickerView(
+      theme: viewModel.theme,
+      image: viewModel.image,
+      action: showsControls ? { showsPhotoPicker = true } : nil
+    )
   }
   
   private var backgroundImage: some View {
@@ -109,13 +122,36 @@ struct BirthdayCardView: View {
       .allowsHitTesting(false)
   }
   
-  private var bottomView: some View {
+  private func bottomView(showsControls: Bool) -> some View {
     VStack(spacing: 0) {
       Image(.nanitLogo)
       
-      ShareButton(action: {})
+      ShareButton(card: SharedCard { renderCard() }, thumbnail: thumbnail)
         .padding(.vertical, 53)
+        // Invisible button keeps its space, so the layout is the same
+        .opacity(showsControls ? 1 : 0)
     }
+  }
+  
+  private var thumbnail: Image {
+    viewModel.image.map { Image(uiImage: $0) } ?? viewModel.theme.placeholder
+  }
+  
+  private func renderCard() -> UIImage? {
+    // Same size as the screen, including the area under the system bars.
+    // There is no status bar in the image, so the text is centered from its top edge
+    var insets = safeAreaInsets
+    insets.top = 0
+    let card = cardView(showsControls: false)
+      .safeAreaPadding(insets)
+      .frame(
+        width: cardSize.width + safeAreaInsets.leading + safeAreaInsets.trailing,
+        height: cardSize.height + safeAreaInsets.top + safeAreaInsets.bottom
+      )
+    let renderer = ImageRenderer(content: card)
+    renderer.scale = displayScale
+    renderer.isOpaque = true
+    return renderer.uiImage
   }
 }
 

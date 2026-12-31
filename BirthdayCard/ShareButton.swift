@@ -17,12 +17,14 @@ struct TrailingIconLabelStyle: LabelStyle {
 }
 
 struct ShareButton: View {
-  var action: () -> Void
+  let card: SharedCard
+  let thumbnail: Image
   
   var body: some View {
-    Button {
-      action()
-    } label: {
+    ShareLink(
+      item: card,
+      preview: SharePreview("Birthday card", image: thumbnail)
+    ) {
       Label("Share the news", image: .icShare)
         .labelStyle(TrailingIconLabelStyle())
         .font(.system(size: 16))
@@ -37,5 +39,5 @@ struct ShareButton: View {
 }
 
 #Preview {
-  ShareButton(action: {})
+  ShareButton(card: SharedCard { nil }, thumbnail: BirthdayViewTheme.green.placeholder)
 }

@@ -10,7 +10,8 @@ import SwiftUI
 struct ImagePickerView: View {
   let theme: BirthdayViewTheme
   let image: UIImage?
-  let action: () -> Void
+  // Camera button is shown only when there is an action for it
+  let action: (() -> Void)?
   
   private let ringWidth: CGFloat = 7
   
@@ -30,20 +31,22 @@ struct ImagePickerView: View {
         Circle().strokeBorder(theme.ringColor, lineWidth: ringWidth)
       }
       .overlay {
-        GeometryReader { geo in
-          let radius = geo.size.width / 2
-          // Middle of the ring at 45 degrees
-          let offset = (radius - ringWidth / 2) * cos(.pi / 4)
-          
-          Button { 
-            action()
-          } label: { 
-            theme.cameraIcon
+        if let action {
+          GeometryReader { geo in
+            let radius = geo.size.width / 2
+            // Middle of the ring at 45 degrees
+            let offset = (radius - ringWidth / 2) * cos(.pi / 4)
+            
+            Button { 
+              action()
+            } label: { 
+              theme.cameraIcon
+            }
+            .position(
+              x: radius + offset,
+              y: radius - offset
+            )
           }
-          .position(
-            x: radius + offset,
-            y: radius - offset
-          )
         }
       }
   }
