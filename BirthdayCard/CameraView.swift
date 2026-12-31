@@ -14,11 +14,7 @@ struct CameraView: UIViewControllerRepresentable {
   
   func makeUIViewController(context: Context) -> UIImagePickerController {
     let picker = UIImagePickerController()
-#if targetEnvironment(simulator)
-    picker.sourceType = .photoLibrary
-#else
     picker.sourceType = .camera
-#endif
     picker.delegate = context.coordinator
     return picker
   }

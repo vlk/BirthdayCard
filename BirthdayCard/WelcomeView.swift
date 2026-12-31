@@ -3,7 +3,7 @@ import Playgrounds
 
 struct WelcomeView: View {
   @State var viewModel: WelcomeViewModel 
-  @State private var showsImagePicker = false 
+  @State private var showsPhotoPicker = false 
   
   var body: some View {
     VStack(spacing: 32) {
@@ -22,8 +22,9 @@ struct WelcomeView: View {
       .datePickerStyle(.compact)
       
       ImagePickerView(theme: .green, image: viewModel.image) { 
-        showsImagePicker = true
+        showsPhotoPicker = true
       }
+      .photoSourcePicker(isPresented: $showsPhotoPicker, image: $viewModel.image)
       .aspectRatio(1.0, contentMode: .fit)
       .padding(.horizontal, 50)
       
@@ -37,10 +38,6 @@ struct WelcomeView: View {
     .padding()
     .background {
       LinearGradient(colors: [Color.green.opacity(0.3), Color.blue.opacity(0.3)], startPoint: .topTrailing, endPoint: .bottomTrailing)
-        .ignoresSafeArea()
-    }
-    .fullScreenCover(isPresented: $showsImagePicker) {
-      CameraView(selectedImage: $viewModel.image)
         .ignoresSafeArea()
     }
   }
