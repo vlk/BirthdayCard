@@ -65,7 +65,7 @@ struct BirthdayCardView: View {
 
       HStack(spacing: 22) {
         Image(.leftSwirls)
-        Image("1")
+        Image(viewModel.ageImageKey)
         Image(.rightSwirls)
       }
 
@@ -129,6 +129,6 @@ private struct PhotoBoundsKey: PreferenceKey {
 
 #Preview {
   NavigationStack {
-    BirthdayCardView(viewModel: BirthdayCardViewModel(service: BirthdayCardService(), theme: .randomTheme()))
+    BirthdayCardView(viewModel: BirthdayCardViewModel(service: StoredBirthdayCardService(), theme: .randomTheme()))
   }
 }

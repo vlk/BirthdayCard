@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main struct MyApp: App {
-  @State private var cardService = BirthdayCardService() 
+  @State private var cardService = StoredBirthdayCardService() 
   var body: some Scene {
     WindowGroup {
       NavigationStack {

@@ -50,6 +50,6 @@ struct WelcomeView: View {
 
 #Preview {
   NavigationStack {
-    WelcomeView(viewModel: WelcomeViewModel(service: BirthdayCardService()))
+    WelcomeView(viewModel: WelcomeViewModel(service: StoredBirthdayCardService()))
   }
 }

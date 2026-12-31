@@ -27,7 +27,21 @@ import UIKit
     "Today \(service.name) is".uppercased()
   }
   
+  var ageImageKey: String {
+    switch age {
+    case .months(let count): "\(count)"
+    case .years(let count): "\(min(count, 12))" // We have images up to 12
+    }
+  }
+  
   var ageText: String {
-    "Month Old".uppercased()
+    switch age {
+    case .months(let count): count == 1 ? "MONTH OLD!" : "MONTHS OLD!"
+    case .years(let count): count == 1 ? "YEAR OLD!" : "YEARS OLD!"
+    }
+  }
+  
+  private var age: BirthdayAge {
+    BirthdayAge(birthday: service.birthday)
   }
 }
